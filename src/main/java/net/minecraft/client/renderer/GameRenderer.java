@@ -19,7 +19,6 @@ import net.minecraft.client.gui.MapItemRenderer;
 import net.minecraft.client.gui.ResourceLoadProgressGui;
 import net.minecraft.client.gui.screen.ChatScreen;
 import net.minecraft.client.gui.screen.DownloadTerrainScreen;
-import net.minecraft.client.gui.screen.MainMenuScreen;
 import net.minecraft.client.renderer.model.ItemCameraTransforms;
 import net.minecraft.client.renderer.texture.NativeImage;
 import net.minecraft.client.renderer.texture.OverlayTexture;
@@ -77,6 +76,10 @@ import net.optifine.util.MemoryMonitor;
 import net.optifine.util.TimedEvent;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
+import toffi.free.Toffi;
+import toffi.free.event.EventCancelOverlay;
+import toffi.free.event.EventRender2D;
+import toffi.free.ui.mainMenu.MainScreen;
 
 public class GameRenderer implements IResourceManagerReloadListener, AutoCloseable
 {
@@ -471,6 +474,14 @@ public class GameRenderer implements IResourceManagerReloadListener, AutoCloseab
 
     private void hurtCameraEffect(MatrixStack matrixStackIn, float partialTicks)
     {
+        EventCancelOverlay eventCancelOverlay = new EventCancelOverlay(EventCancelOverlay.Overlays.HURT);
+        Toffi.instance.eventBus.post(eventCancelOverlay);
+
+        if (eventCancelOverlay.isCancel()) {
+            eventCancelOverlay.cancel();
+            return;
+        }
+
         if (this.mc.getRenderViewEntity() instanceof LivingEntity)
         {
             LivingEntity livingentity = (LivingEntity)this.mc.getRenderViewEntity();
@@ -709,14 +720,20 @@ public class GameRenderer implements IResourceManagerReloadListener, AutoCloseab
                     }
                 }
 
-                if (!this.mc.gameSettings.hideGUI || this.mc.currentScreen != null)
-                {
+                if (!this.mc.gameSettings.hideGUI || this.mc.currentScreen != null) {
                     RenderSystem.defaultAlphaFunc();
                     this.renderItemActivation(this.mc.getMainWindow().getScaledWidth(), this.mc.getMainWindow().getScaledHeight(), partialTicks);
+
+                    EventRender2D eventRender2D = new EventRender2D();
+                    eventRender2D.matrixStack = matrixstack;
+                    eventRender2D.activeRenderInfo = activeRender;
+                    eventRender2D.mainWindow = mainwindow;
+                    eventRender2D.particles = partialTicks;
+                    Toffi.instance.eventBus.post(eventRender2D);
+
                     this.mc.ingameGUI.renderIngameGui(matrixstack, partialTicks);
 
-                    if (this.mc.gameSettings.ofShowFps && !this.mc.gameSettings.showDebugInfo)
-                    {
+                    if (this.mc.gameSettings.ofShowFps && !this.mc.gameSettings.showDebugInfo) {
                         Config.drawFps(matrixstack);
                     }
 
@@ -1154,9 +1171,9 @@ public class GameRenderer implements IResourceManagerReloadListener, AutoCloseab
             }
         }
 
-        if (this.mc.currentScreen instanceof MainMenuScreen)
+        if (this.mc.currentScreen instanceof MainScreen)
         {
-            this.updateMainMenu((MainMenuScreen)this.mc.currentScreen);
+            this.updateMainMenu((MainScreen)this.mc.currentScreen);
         }
 
         if (this.updatedWorld != world)
@@ -1194,7 +1211,7 @@ public class GameRenderer implements IResourceManagerReloadListener, AutoCloseab
         }
     }
 
-    private void updateMainMenu(MainMenuScreen p_updateMainMenu_1_)
+    private void updateMainMenu(MainScreen p_updateMainMenu_1_)
     {
         try
         {
@@ -1314,18 +1331,17 @@ public class GameRenderer implements IResourceManagerReloadListener, AutoCloseab
         }
     }
 
-    private void func_243497_c(float p_243497_1_)
-    {
+    private void func_243497_c(float p_243497_1_) {
         int i = this.mc.getMainWindow().getScaledWidth();
         int j = this.mc.getMainWindow().getScaledHeight();
-        double d0 = MathHelper.lerp((double)p_243497_1_, 2.0D, 1.0D);
+        double d0 = MathHelper.lerp((double) p_243497_1_, 2.0D, 1.0D);
         float f = 0.2F * p_243497_1_;
         float f1 = 0.4F * p_243497_1_;
         float f2 = 0.2F * p_243497_1_;
-        double d1 = (double)i * d0;
-        double d2 = (double)j * d0;
-        double d3 = ((double)i - d1) / 2.0D;
-        double d4 = ((double)j - d2) / 2.0D;
+        double d1 = (double) i * d0;
+        double d2 = (double) j * d0;
+        double d3 = ((double) i - d1) / 2.0D;
+        double d4 = ((double) j - d2) / 2.0D;
         RenderSystem.disableDepthTest();
         RenderSystem.depthMask(false);
         RenderSystem.enableBlend();

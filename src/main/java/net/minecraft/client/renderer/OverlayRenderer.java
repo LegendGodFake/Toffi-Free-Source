@@ -21,6 +21,8 @@ import net.optifine.SmartAnimations;
 import net.optifine.reflect.Reflector;
 import net.optifine.shaders.Shaders;
 import org.apache.commons.lang3.tuple.Pair;
+import toffi.free.Toffi;
+import toffi.free.event.EventCancelOverlay;
 
 public class OverlayRenderer
 {
@@ -170,6 +172,14 @@ public class OverlayRenderer
 
     private static void renderFire(Minecraft minecraftIn, MatrixStack matrixStackIn)
     {
+        EventCancelOverlay eventCancelOverlay = new EventCancelOverlay(EventCancelOverlay.Overlays.FIRE_OVERLAY);
+        Toffi.instance.eventBus.post(eventCancelOverlay);
+
+        if (eventCancelOverlay.isCancel()) {
+            eventCancelOverlay.cancel();
+            return;
+        }
+
         BufferBuilder bufferbuilder = Tessellator.getInstance().getBuffer();
         RenderSystem.depthFunc(519);
         RenderSystem.depthMask(false);

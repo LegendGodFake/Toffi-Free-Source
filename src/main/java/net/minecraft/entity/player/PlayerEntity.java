@@ -106,6 +106,7 @@ import net.minecraft.world.GameRules;
 import net.minecraft.world.GameType;
 import net.minecraft.world.World;
 import net.minecraft.world.server.ServerWorld;
+import toffi.free.Toffi;
 
 public abstract class PlayerEntity extends LivingEntity
 {
@@ -2360,6 +2361,9 @@ public abstract class PlayerEntity extends LivingEntity
 
     public boolean isPushedByWater()
     {
+        if (Toffi.instance.manager.antiPush.enable) {
+            return false;
+        }
         return !this.abilities.isFlying;
     }
 
@@ -2589,6 +2593,10 @@ public abstract class PlayerEntity extends LivingEntity
     public float getCooledAttackStrength(float adjustTicks)
     {
         return MathHelper.clamp(((float)this.ticksSinceLastSwing + adjustTicks) / this.getCooldownPeriod(), 0.0F, 1.0F);
+    }
+
+    public float getCooledAttackStrength1(float adjustTicks) {
+        return MathHelper.clamp(((float) this.ticksSinceLastSwing + adjustTicks) / this.getCooldownPeriod(), 0.0F, 2.0F);
     }
 
     public void resetCooldown()

@@ -38,6 +38,17 @@ public class Tessellator
         WorldVertexBufferUploader.draw(this.buffer);
     }
 
+    public void draw(BufferBuilder buffer)
+    {
+        if (buffer.animatedSprites != null)
+        {
+            SmartAnimations.spritesRendered(buffer.animatedSprites);
+        }
+
+        buffer.finishDrawing();
+        WorldVertexBufferUploader.draw(buffer);
+    }
+
     public BufferBuilder getBuffer()
     {
         return this.buffer;

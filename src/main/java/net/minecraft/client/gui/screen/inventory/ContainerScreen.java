@@ -16,11 +16,14 @@ import net.minecraft.inventory.container.ClickType;
 import net.minecraft.inventory.container.Container;
 import net.minecraft.inventory.container.Slot;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.Util;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.text.ITextComponent;
 import net.minecraft.util.text.TextFormatting;
+import org.lwjgl.glfw.GLFW;
+import toffi.free.Toffi;
 
 public abstract class ContainerScreen<T extends Container> extends Screen implements IHasContainer<T>
 {
@@ -136,6 +139,13 @@ public abstract class ContainerScreen<T extends Container> extends Screen implem
 
             if (this.isSlotSelected(slot, (double)mouseX, (double)mouseY) && slot.isEnabled())
             {
+                if (Toffi.instance.manager.itemScroller.enable) {
+                    if (GLFW.glfwGetMouseButton(Minecraft.getInstance().getMainWindow().getHandle(), GLFW.GLFW_MOUSE_BUTTON_LEFT) == GLFW.GLFW_PRESS
+                            && GLFW.glfwGetKey(Minecraft.getInstance().getMainWindow().getHandle(), GLFW.GLFW_KEY_LEFT_SHIFT) == GLFW.GLFW_PRESS
+                            && slot.getStack().getItem() != Items.AIR)
+                        handleMouseClick(slot, slot.slotNumber, 0, ClickType.QUICK_MOVE);
+                }
+
                 this.hoveredSlot = slot;
                 RenderSystem.disableDepthTest();
                 int j1 = slot.xPos;

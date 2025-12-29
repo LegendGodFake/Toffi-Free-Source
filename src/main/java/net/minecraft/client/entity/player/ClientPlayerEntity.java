@@ -33,10 +33,7 @@ import net.minecraft.entity.Pose;
 import net.minecraft.entity.item.BoatEntity;
 import net.minecraft.entity.item.minecart.AbstractMinecartEntity;
 import net.minecraft.inventory.EquipmentSlotType;
-import net.minecraft.item.ElytraItem;
-import net.minecraft.item.Item;
-import net.minecraft.item.ItemStack;
-import net.minecraft.item.Items;
+import net.minecraft.item.*;
 import net.minecraft.item.crafting.IRecipe;
 import net.minecraft.network.datasync.DataParameter;
 import net.minecraft.network.play.client.CAnimateHandPacket;
@@ -77,6 +74,11 @@ import net.minecraft.util.math.shapes.VoxelShape;
 import net.minecraft.util.math.vector.Vector2f;
 import net.minecraft.util.math.vector.Vector3d;
 import net.minecraft.util.text.ITextComponent;
+import toffi.free.Toffi;
+import toffi.free.event.EventMotion;
+import toffi.free.event.EventUpdate;
+import toffi.free.module.impl.movement.Freezing;
+import toffi.free.util.aura.FreerotationHelper;
 
 public class ClientPlayerEntity extends AbstractClientPlayerEntity
 {
@@ -114,13 +116,13 @@ public class ClientPlayerEntity extends AbstractClientPlayerEntity
      * The last pitch value which was transmitted to the server, used to determine when the pitch changes and needs to
      * be re-transmitted
      */
-    private float lastReportedPitch;
+    public float lastReportedPitch;
     private boolean prevOnGround;
     private boolean isCrouching;
     private boolean clientSneakState;
 
     /** the last sprinting state sent to the server */
-    private boolean serverSprintState;
+    public boolean serverSprintState;
 
     /**
      * Reset to 0 every time position is sent to the server, used to send periodic updates every 20 ticks even when the
@@ -149,6 +151,7 @@ public class ClientPlayerEntity extends AbstractClientPlayerEntity
     private boolean wasFallFlying;
     private int counterInWater;
     private boolean showDeathScreen = true;
+    public int ticksOnGround;
 
     public ClientPlayerEntity(Minecraft mc, ClientWorld world, ClientPlayNetHandler connection, StatisticsManager stats, ClientRecipeBook recipeBook, boolean clientSneakState, boolean clientSprintState)
     {
@@ -228,10 +231,20 @@ public class ClientPlayerEntity extends AbstractClientPlayerEntity
     /**
      * Called to update the entity's position/logic.
      */
-    public void tick()
-    {
-        if (this.world.isBlockLoaded(new BlockPos(this.getPosX(), 0.0D, this.getPosZ())))
-        {
+    public void tick() {
+        if (this.world.isBlockLoaded(new BlockPos(this.getPosX(), 0.0D, this.getPosZ()))) {
+            Toffi.instance.eventBus.post(new EventUpdate());
+
+            if (Toffi.instance.manager.freezing.enable) {
+                if (Toffi.instance.manager.freezing.rw.get()) {
+                    return;
+                } else {
+                    if (mc.player.ticksExisted % 35 != 0) {
+                        return;
+                    }
+                }
+            }
+
             super.tick();
 
             if (this.isPassenger())
@@ -273,6 +286,9 @@ public class ClientPlayerEntity extends AbstractClientPlayerEntity
     /**
      * called every tick when the player is on foot. Performs all the things that normally happen during movement.
      */
+
+    EventMotion eventMotion = new EventMotion();
+
     private void onUpdateWalkingPlayer()
     {
         boolean flag = this.isSprinting();
@@ -295,11 +311,21 @@ public class ClientPlayerEntity extends AbstractClientPlayerEntity
 
         if (this.isCurrentViewEntity())
         {
-            double d4 = this.getPosX() - this.lastReportedPosX;
-            double d0 = this.getPosY() - this.lastReportedPosY;
-            double d1 = this.getPosZ() - this.lastReportedPosZ;
-            double d2 = (double)(this.rotationYaw - this.lastReportedYaw);
-            double d3 = (double)(this.rotationPitch - this.lastReportedPitch);
+
+            eventMotion.x = getPosX();
+            eventMotion.y = getPosY();
+            eventMotion.z = getPosZ();
+            eventMotion.yaw = rotationYaw;
+            eventMotion.pitch = rotationPitch;
+            eventMotion.onGround = onGround;
+
+            Toffi.instance.eventBus.post(eventMotion);
+
+            double d4 = eventMotion.x - this.lastReportedPosX;
+            double d0 = eventMotion.y - this.lastReportedPosY;
+            double d1 = eventMotion.z - this.lastReportedPosZ;
+            double d2 = (double)(eventMotion.yaw - this.lastReportedYaw);
+            double d3 = (double)(eventMotion.pitch - this.lastReportedPitch);
             ++this.positionUpdateTicks;
             boolean flag1 = d4 * d4 + d0 * d0 + d1 * d1 > 9.0E-4D || this.positionUpdateTicks >= 20;
             boolean flag2 = d2 != 0.0D || d3 != 0.0D;
@@ -312,37 +338,43 @@ public class ClientPlayerEntity extends AbstractClientPlayerEntity
             }
             else if (flag1 && flag2)
             {
-                this.connection.sendPacket(new CPlayerPacket.PositionRotationPacket(this.getPosX(), this.getPosY(), this.getPosZ(), this.rotationYaw, this.rotationPitch, this.onGround));
+                this.connection.sendPacket(new CPlayerPacket.PositionRotationPacket(eventMotion.x, eventMotion.y, eventMotion.z, eventMotion.yaw, eventMotion.pitch, eventMotion.onGround));
             }
             else if (flag1)
             {
-                this.connection.sendPacket(new CPlayerPacket.PositionPacket(this.getPosX(), this.getPosY(), this.getPosZ(), this.onGround));
+                this.connection.sendPacket(new CPlayerPacket.PositionPacket(eventMotion.x, eventMotion.y, eventMotion.z, eventMotion.onGround));
             }
             else if (flag2)
             {
-                this.connection.sendPacket(new CPlayerPacket.RotationPacket(this.rotationYaw, this.rotationPitch, this.onGround));
+                this.connection.sendPacket(new CPlayerPacket.RotationPacket(eventMotion.yaw, eventMotion.pitch, eventMotion.onGround));
             }
-            else if (this.prevOnGround != this.onGround)
+            else if (this.prevOnGround != eventMotion.onGround)
             {
-                this.connection.sendPacket(new CPlayerPacket(this.onGround));
+                this.connection.sendPacket(new CPlayerPacket(eventMotion.onGround));
             }
 
             if (flag1)
             {
-                this.lastReportedPosX = this.getPosX();
-                this.lastReportedPosY = this.getPosY();
-                this.lastReportedPosZ = this.getPosZ();
+                this.lastReportedPosX = eventMotion.x;
+                this.lastReportedPosY = eventMotion.y;
+                this.lastReportedPosZ = eventMotion.z;
                 this.positionUpdateTicks = 0;
             }
 
             if (flag2)
             {
-                this.lastReportedYaw = this.rotationYaw;
-                this.lastReportedPitch = this.rotationPitch;
+                this.lastReportedYaw = eventMotion.yaw;
+                this.lastReportedPitch = eventMotion.pitch;
             }
 
-            this.prevOnGround = this.onGround;
+            if (eventMotion.onGround) ++ticksOnGround;
+            else ticksOnGround = 0;
+
+            this.prevOnGround = eventMotion.onGround;
             this.autoJumpEnabled = this.mc.gameSettings.autoJump;
+        }
+        if (eventMotion.postMotion != null) {
+            eventMotion.postMotion.run();
         }
     }
 
@@ -578,6 +610,9 @@ public class ClientPlayerEntity extends AbstractClientPlayerEntity
 
     private boolean shouldBlockPushPlayer(BlockPos pos)
     {
+        if (Toffi.instance.manager.antiPush.enable) {
+            return false;
+        }
         AxisAlignedBB axisalignedbb = this.getBoundingBox();
         AxisAlignedBB axisalignedbb1 = (new AxisAlignedBB((double)pos.getX(), axisalignedbb.minY, (double)pos.getZ(), (double)pos.getX() + 1.0D, axisalignedbb.maxY, (double)pos.getZ() + 1.0D)).shrink(1.0E-7D);
         return !this.world.func_242405_a(this, axisalignedbb1, (state, pos2) ->
@@ -794,8 +829,13 @@ public class ClientPlayerEntity extends AbstractClientPlayerEntity
             this.isJumping = this.movementInput.jump;
             this.prevRenderArmYaw = this.renderArmYaw;
             this.prevRenderArmPitch = this.renderArmPitch;
-            this.renderArmPitch = (float)((double)this.renderArmPitch + (double)(this.rotationPitch - this.renderArmPitch) * 0.5D);
-            this.renderArmYaw = (float)((double)this.renderArmYaw + (double)(this.rotationYaw - this.renderArmYaw) * 0.5D);
+            if (FreerotationHelper.active) {
+                this.renderArmPitch = (float) ((double) this.renderArmPitch + (double) (mc.gameRenderer.getActiveRenderInfo().getPitch() - this.renderArmPitch) * 0.5D);
+                this.renderArmYaw = (float) ((double) this.renderArmYaw + (double) (mc.gameRenderer.getActiveRenderInfo().getYaw() - this.renderArmYaw) * 0.5D);
+            } else {
+                this.renderArmPitch = (float) ((double) this.renderArmPitch + (double) (rotationPitch - this.renderArmPitch) * 0.5D);
+                this.renderArmYaw = (float) ((double) this.renderArmYaw + (double) (rotationYaw - this.renderArmYaw) * 0.5D);
+            }
         }
     }
 
@@ -868,25 +908,23 @@ public class ClientPlayerEntity extends AbstractClientPlayerEntity
             }
         }
 
-        if (!this.isSprinting() && (!this.isInWater() || this.canSwim()) && this.isUsingSwimmingAnimation() && flag4 && !this.isHandActive() && !this.isPotionActive(Effects.BLINDNESS) && this.mc.gameSettings.keyBindSprint.isKeyDown())
-        {
+        boolean isHandActive = this.isHandActive();
+
+        if (!this.isSprinting() && (!this.isInWater() || this.canSwim()) && this.isUsingSwimmingAnimation()
+                && flag4 && !isHandActive && !this.isPotionActive(Effects.BLINDNESS)
+                && (Toffi.instance.manager.sprint.enable) && this.getFoodStats().getFoodLevel() > 6.0F) {
             this.setSprinting(true);
         }
 
-        if (this.isSprinting())
-        {
+        if (this.isSprinting()) {
             boolean flag5 = !this.movementInput.isMovingForward() || !flag4;
             boolean flag6 = flag5 || this.collidedHorizontally || this.isInWater() && !this.canSwim();
 
-            if (this.isSwimming())
-            {
-                if (!this.onGround && !this.movementInput.sneaking && flag5 || !this.isInWater())
-                {
+            if (this.isSwimming()) {
+                if (!this.onGround && !this.movementInput.sneaking && flag5 || !this.isInWater()) {
                     this.setSprinting(false);
                 }
-            }
-            else if (flag6)
-            {
+            } else if (flag6) {
                 this.setSprinting(false);
             }
         }
@@ -1328,6 +1366,11 @@ public class ClientPlayerEntity extends AbstractClientPlayerEntity
 
             return this.eyesInWaterPlayer;
         }
+    }
+
+    public boolean isBlocking() {
+        return this.isHandActive()
+                && this.activeItemStack.getItem().getUseAction(this.activeItemStack) == UseAction.BLOCK;
     }
 
     public Vector3d getLeashPosition(float partialTicks)

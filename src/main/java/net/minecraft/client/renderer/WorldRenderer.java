@@ -1374,6 +1374,8 @@ public class WorldRenderer implements IResourceManagerReloadListener, AutoClosea
         }
     }
 
+    public ClippingHelper clippinghelper;
+
     public void updateCameraAndRender(MatrixStack matrixStackIn, float partialTicks, long finishTimeNano, boolean drawBlockOutline, ActiveRenderInfo activeRenderInfoIn, GameRenderer gameRendererIn, LightTexture lightmapIn, Matrix4f projectionIn)
     {
         TileEntityRendererDispatcher.instance.prepare(this.world, this.mc.getTextureManager(), this.mc.fontRenderer, activeRenderInfoIn, this.mc.objectMouseOver);
@@ -1388,7 +1390,6 @@ public class WorldRenderer implements IResourceManagerReloadListener, AutoClosea
         Matrix4f matrix4f = matrixStackIn.getLast().getMatrix();
         iprofiler.endStartSection("culling");
         boolean flag = this.debugFixedClippingHelper != null;
-        ClippingHelper clippinghelper;
 
         if (flag)
         {

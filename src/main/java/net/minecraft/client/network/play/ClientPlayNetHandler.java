@@ -51,7 +51,6 @@ import net.minecraft.client.gui.screen.DeathScreen;
 import net.minecraft.client.gui.screen.DemoScreen;
 import net.minecraft.client.gui.screen.DisconnectedScreen;
 import net.minecraft.client.gui.screen.DownloadTerrainScreen;
-import net.minecraft.client.gui.screen.MainMenuScreen;
 import net.minecraft.client.gui.screen.MultiplayerScreen;
 import net.minecraft.client.gui.screen.ReadBookScreen;
 import net.minecraft.client.gui.screen.Screen;
@@ -306,6 +305,9 @@ import net.minecraft.world.lighting.WorldLightManager;
 import net.minecraft.world.storage.MapData;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
+import toffi.free.Toffi;
+import toffi.free.event.EventCancelOverlay;
+import toffi.free.ui.mainMenu.MainScreen;
 
 public class ClientPlayNetHandler implements IClientPlayNetHandler
 {
@@ -1021,7 +1023,7 @@ public class ClientPlayNetHandler implements IClientPlayNetHandler
         }
         else
         {
-            this.client.displayGuiScreen(new DisconnectedScreen(new MultiplayerScreen(new MainMenuScreen()), field_243491_b, reason));
+            this.client.displayGuiScreen(new DisconnectedScreen(new MultiplayerScreen(new MainScreen()), field_243491_b, reason));
         }
     }
 
@@ -1274,7 +1276,10 @@ public class ClientPlayNetHandler implements IClientPlayNetHandler
                 this.client.particles.emitParticleAtEntity(entity, ParticleTypes.TOTEM_OF_UNDYING, 30);
                 this.world.playSound(entity.getPosX(), entity.getPosY(), entity.getPosZ(), SoundEvents.ITEM_TOTEM_USE, entity.getSoundCategory(), 1.0F, 1.0F, false);
 
-                if (entity == this.client.player)
+                EventCancelOverlay eventCancelOverlay = new EventCancelOverlay(EventCancelOverlay.Overlays.TOTEM);
+                Toffi.instance.eventBus.post(eventCancelOverlay);
+
+                if (entity == this.client.player && !eventCancelOverlay.isCancel())
                 {
                     this.client.gameRenderer.displayItemActivation(getTotemItem(this.client.player));
                 }

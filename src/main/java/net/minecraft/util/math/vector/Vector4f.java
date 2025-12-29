@@ -4,10 +4,10 @@ import net.minecraft.util.math.MathHelper;
 
 public class Vector4f
 {
-    private float x;
-    private float y;
-    private float z;
-    private float w;
+    public float x;
+    public float y;
+    public float z;
+    public float w;
 
     public Vector4f()
     {
@@ -19,6 +19,14 @@ public class Vector4f
         this.y = y;
         this.z = z;
         this.w = w;
+    }
+
+    public Vector4f(float all)
+    {
+        this.x = all;
+        this.y = all;
+        this.z = all;
+        this.w = all;
     }
 
     public Vector4f(Vector3f vectorIn)

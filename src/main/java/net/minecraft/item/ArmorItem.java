@@ -34,9 +34,9 @@ public class ArmorItem extends Item implements IArmorVanishable
             return ArmorItem.func_226626_a_(source, stack) ? stack : super.dispenseStack(source, stack);
         }
     };
-    protected final EquipmentSlotType slot;
+    public final EquipmentSlotType slot;
     private final int damageReduceAmount;
-    private final float toughness;
+    public final float toughness;
     protected final float knockbackResistance;
     protected final IArmorMaterial material;
     private final Multimap<Attribute, AttributeModifier> field_234656_m_;

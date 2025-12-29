@@ -56,8 +56,8 @@ public final class MainWindow implements AutoCloseable
     private int windowY;
     private int width;
     private int height;
-    private int framebufferWidth;
-    private int framebufferHeight;
+    public int framebufferWidth;
+    public int framebufferHeight;
     private int scaledWidth;
     private int scaledHeight;
     private double guiScaleFactor;

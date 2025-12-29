@@ -39,6 +39,8 @@ import net.optifine.Config;
 import net.optifine.reflect.Reflector;
 import net.optifine.shaders.Shaders;
 import net.optifine.shaders.gui.GuiShaderOptions;
+import toffi.free.Toffi;
+import toffi.free.event.EventKey;
 
 public class KeyboardListener
 {
@@ -360,6 +362,9 @@ public class KeyboardListener
             {
                 if (action == 1)
                 {
+
+                    Toffi.instance.initKey(key);
+
                     if (this.mc.gameSettings.keyBindFullscreen.matchesKey(key, scanCode))
                     {
                         this.mc.getMainWindow().toggleFullscreen();

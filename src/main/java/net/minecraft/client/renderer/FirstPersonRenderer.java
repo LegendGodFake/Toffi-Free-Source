@@ -27,6 +27,9 @@ import net.optifine.Config;
 import net.optifine.CustomItems;
 import net.optifine.reflect.Reflector;
 import net.optifine.shaders.Shaders;
+import toffi.free.Toffi;
+import toffi.free.module.impl.visual.ViewModel;
+import toffi.free.util.aura.FreerotationHelper;
 
 public class FirstPersonRenderer
 {
@@ -285,9 +288,13 @@ public class FirstPersonRenderer
 
         float f3 = MathHelper.lerp(partialTicks, playerEntityIn.prevRenderArmPitch, playerEntityIn.renderArmPitch);
         float f4 = MathHelper.lerp(partialTicks, playerEntityIn.prevRenderArmYaw, playerEntityIn.renderArmYaw);
-        matrixStackIn.rotate(Vector3f.XP.rotationDegrees((playerEntityIn.getPitch(partialTicks) - f3) * 0.1F));
-        matrixStackIn.rotate(Vector3f.YP.rotationDegrees((playerEntityIn.getYaw(partialTicks) - f4) * 0.1F));
-
+        if (FreerotationHelper.active) {
+            matrixStackIn.rotate(Vector3f.XP.rotationDegrees((mc.gameRenderer.getActiveRenderInfo().getPitch() - f3) * 0.1F));
+            matrixStackIn.rotate(Vector3f.YP.rotationDegrees((mc.gameRenderer.getActiveRenderInfo().getYaw() - f4) * 0.1F));
+        } else {
+            matrixStackIn.rotate(Vector3f.XP.rotationDegrees((playerEntityIn.getPitch(partialTicks) - f3) * 0.1F));
+            matrixStackIn.rotate(Vector3f.YP.rotationDegrees((playerEntityIn.getYaw(partialTicks) - f4) * 0.1F));
+        }
         if (flag)
         {
             float f5 = hand == Hand.MAIN_HAND ? f : 0.0F;
@@ -392,8 +399,18 @@ public class FirstPersonRenderer
             }
             else
             {
-                boolean flag3 = handside == HandSide.RIGHT;
+                ViewModel viewModel = Toffi.instance.manager.viewModel;
 
+                boolean flag3 = handside == HandSide.RIGHT;
+                if (viewModel.enable) {
+                    if (flag3) {
+                        matrixStackIn.translate(viewModel.right_x.getValue().floatValue(),
+                                viewModel.right_y.getValue().floatValue(), viewModel.right_z.getValue().floatValue());
+                    } else {
+                        matrixStackIn.translate(viewModel.left_x.getValue().floatValue(),
+                                viewModel.left_y.getValue().floatValue(), viewModel.left_z.getValue().floatValue());
+                    }
+                }
                 if (player.isHandActive() && player.getItemInUseCount() > 0 && player.getActiveHand() == handIn)
                 {
                     int k = flag3 ? 1 : -1;

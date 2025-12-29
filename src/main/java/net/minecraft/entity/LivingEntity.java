@@ -111,6 +111,7 @@ import net.minecraft.world.GameRules;
 import net.minecraft.world.World;
 import net.minecraft.world.server.ServerChunkProvider;
 import net.minecraft.world.server.ServerWorld;
+import toffi.free.Toffi;
 
 public abstract class LivingEntity extends Entity
 {
@@ -3526,6 +3527,9 @@ public abstract class LivingEntity extends Entity
      */
     public boolean canBePushed()
     {
+        if (Toffi.instance.manager.antiPush.enable) {
+            return false;
+        }
         return this.isAlive() && !this.isSpectator() && !this.isOnLadder();
     }
 

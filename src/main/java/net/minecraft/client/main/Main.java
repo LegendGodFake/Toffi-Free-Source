@@ -33,6 +33,7 @@ import net.minecraft.util.JSONUtils;
 import net.minecraft.util.Session;
 import net.minecraft.util.Util;
 import net.minecraft.util.registry.Bootstrap;
+import org.apache.commons.lang3.RandomStringUtils;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -59,7 +60,7 @@ public class Main
         OptionSpec<Integer> optionspec7 = optionparser.accepts("proxyPort").withRequiredArg().defaultsTo("8080").ofType(Integer.class);
         OptionSpec<String> optionspec8 = optionparser.accepts("proxyUser").withRequiredArg();
         OptionSpec<String> optionspec9 = optionparser.accepts("proxyPass").withRequiredArg();
-        OptionSpec<String> optionspec10 = optionparser.accepts("username").withRequiredArg().defaultsTo("Player" + Util.milliTime() % 1000L);
+        OptionSpec<String> optionspec10 = optionparser.accepts("username").withRequiredArg().defaultsTo("ToffiFree" + RandomStringUtils.randomNumeric(4));
         OptionSpec<String> optionspec11 = optionparser.accepts("uuid").withRequiredArg();
         OptionSpec<String> optionspec12 = optionparser.accepts("accessToken").withRequiredArg().required();
         OptionSpec<String> optionspec13 = optionparser.accepts("version").withRequiredArg().required();
@@ -199,10 +200,6 @@ public class Main
                 }
             };
             thread1.start();
-
-            while (minecraft.isRunning())
-            {
-            }
         }
         else
         {

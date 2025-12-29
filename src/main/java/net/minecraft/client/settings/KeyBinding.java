@@ -61,7 +61,7 @@ public class KeyBinding implements Comparable<KeyBinding>
     {
         for (KeyBinding keybinding : KEYBIND_ARRAY.values())
         {
-            if (keybinding.keyCode.getType() == InputMappings.Type.KEYSYM && keybinding.keyCode.getKeyCode() != InputMappings.INPUT_INVALID.getKeyCode())
+            if (keybinding.keyCode.getType() == InputMappings.Type.KEYSYM && keybinding.keyCode.getKeyCode() != InputMappings.INPUT_INVALID.getKeyCode() && keybinding.keyCode.getKeyCode() != 0)
             {
                 keybinding.setPressed(InputMappings.isKeyDown(Minecraft.getInstance().getMainWindow().getHandle(), keybinding.keyCode.getKeyCode()));
             }

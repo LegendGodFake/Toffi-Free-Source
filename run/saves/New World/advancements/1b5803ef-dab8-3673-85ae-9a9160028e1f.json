@@ -1,0 +1,10 @@
+{
+  "minecraft:adventure/adventuring_time": {
+    "criteria": {
+      "minecraft:snowy_tundra": "2025-10-24 13:32:07 +0700",
+      "minecraft:snowy_taiga": "2025-10-24 13:31:38 +0700"
+    },
+    "done": false
+  },
+  "DataVersion": 2586
+}

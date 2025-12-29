@@ -7,23 +7,23 @@ public enum PointOfView
     THIRD_PERSON_FRONT(false, true);
 
     private static final PointOfView[] field_243189_d = values();
-    private boolean field_243190_e;
-    private boolean field_243191_f;
+    public boolean firstPerson;
+    public boolean thirdPersonFront;
 
     private PointOfView(boolean p_i242049_3_, boolean p_i242049_4_)
     {
-        this.field_243190_e = p_i242049_3_;
-        this.field_243191_f = p_i242049_4_;
+        this.firstPerson = p_i242049_3_;
+        this.thirdPersonFront = p_i242049_4_;
     }
 
     public boolean func_243192_a()
     {
-        return this.field_243190_e;
+        return this.firstPerson;
     }
 
     public boolean func_243193_b()
     {
-        return this.field_243191_f;
+        return this.thirdPersonFront;
     }
 
     public PointOfView func_243194_c()

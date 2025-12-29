@@ -77,6 +77,8 @@ import net.optifine.CustomColors;
 import net.optifine.CustomItems;
 import net.optifine.TextureAnimations;
 import net.optifine.reflect.Reflector;
+import toffi.free.Toffi;
+import toffi.free.event.EventCancelOverlay;
 
 public class IngameGui extends AbstractGui
 {
@@ -323,8 +325,12 @@ public class IngameGui extends AbstractGui
                 this.mc.getProfiler().endSection();
             }
 
-            if (this.displayedTitle != null && this.titlesTimer > 0)
-            {
+            EventCancelOverlay eventCancelOverlay = new EventCancelOverlay(EventCancelOverlay.Overlays.TITLES);
+            Toffi.instance.eventBus.post(eventCancelOverlay);
+
+            if (eventCancelOverlay.isCancel()) {
+                eventCancelOverlay.cancel();
+            } else if (this.displayedTitle != null && this.titlesTimer > 0) {
                 this.mc.getProfiler().startSection("titleAndSubtitle");
                 float f4 = (float)this.titlesTimer - partialTicks;
                 int j1 = 255;
@@ -844,6 +850,14 @@ public class IngameGui extends AbstractGui
 
     private void func_238447_a_(MatrixStack p_238447_1_, ScoreObjective p_238447_2_)
     {
+        EventCancelOverlay eventCancelOverlay = new EventCancelOverlay(EventCancelOverlay.Overlays.SCOREBOARD);
+        Toffi.instance.eventBus.post(eventCancelOverlay);
+
+        if (eventCancelOverlay.isCancel()) {
+            eventCancelOverlay.cancel();
+            return;
+        }
+
         Scoreboard scoreboard = p_238447_2_.getScoreboard();
         Collection<Score> collection = scoreboard.getSortedScores(p_238447_2_);
         List<Score> list = collection.stream().filter((p_lambda$renderScoreboard$1_0_) ->

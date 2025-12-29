@@ -1,0 +1,9 @@
+{
+  "minecraft:adventure/adventuring_time": {
+    "criteria": {
+      "minecraft:snowy_mountains": "2025-10-25 02:43:21 +0700"
+    },
+    "done": false
+  },
+  "DataVersion": 2586
+}

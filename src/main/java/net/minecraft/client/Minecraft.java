@@ -69,7 +69,6 @@ import net.minecraft.client.gui.screen.DeathScreen;
 import net.minecraft.client.gui.screen.DirtMessageScreen;
 import net.minecraft.client.gui.screen.EditWorldScreen;
 import net.minecraft.client.gui.screen.IngameMenuScreen;
-import net.minecraft.client.gui.screen.MainMenuScreen;
 import net.minecraft.client.gui.screen.MemoryErrorScreen;
 import net.minecraft.client.gui.screen.MultiplayerScreen;
 import net.minecraft.client.gui.screen.Screen;
@@ -237,6 +236,9 @@ import net.minecraft.world.storage.SaveFormat;
 import net.minecraft.world.storage.ServerWorldInfo;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
+import toffi.free.Toffi;
+import toffi.free.event.EventTick;
+import toffi.free.ui.mainMenu.MainScreen;
 
 public class Minecraft extends RecursiveEventLoop<Runnable> implements ISnooperInfo, IWindowEventListener
 {
@@ -256,7 +258,7 @@ public class Minecraft extends RecursiveEventLoop<Runnable> implements ISnooperI
     private final DataFixer dataFixer;
     private final VirtualScreen virtualScreen;
     private final MainWindow mainWindow;
-    private final Timer timer = new Timer(20.0F, 0L);
+    public final Timer timer = new Timer(20.0F, 0L);
     private final Snooper snooper = new Snooper("client", this, Util.milliTime());
     private final RenderTypeBuffers renderTypeBuffers;
     public final WorldRenderer worldRenderer;
@@ -265,7 +267,7 @@ public class Minecraft extends RecursiveEventLoop<Runnable> implements ISnooperI
     private final FirstPersonRenderer firstPersonRenderer;
     public final ParticleManager particles;
     private final SearchTreeManager searchTreeManager = new SearchTreeManager();
-    private final Session session;
+    public Session session;
     public final FontRenderer fontRenderer;
     public final GameRenderer gameRenderer;
     public final DebugRenderer debugRenderer;
@@ -355,7 +357,7 @@ public class Minecraft extends RecursiveEventLoop<Runnable> implements ISnooperI
     private volatile boolean running = true;
     @Nullable
     private CrashReport crashReporter;
-    private static int debugFPS;
+    public static int debugFPS;
     public String debug = "";
     public boolean debugWireframe;
     public boolean debugChunkPath;
@@ -380,7 +382,7 @@ public class Minecraft extends RecursiveEventLoop<Runnable> implements ISnooperI
     {
         super("Client");
         instance = this;
-        this.gameDir = gameConfig.folderInfo.gameDir;
+        this.gameDir = new File("C:\\Toffi\\Free");
         File file1 = gameConfig.folderInfo.assetsDir;
         this.fileResourcepacks = gameConfig.folderInfo.resourcePacksDir;
         this.launchedVersion = gameConfig.gameInfo.version;
@@ -508,6 +510,9 @@ public class Minecraft extends RecursiveEventLoop<Runnable> implements ISnooperI
         this.resourceManager.addReloadListener(this.warningGPU);
         this.ingameGUI = new IngameGui(this);
         this.debugRenderer = new DebugRenderer(this);
+
+        new Toffi();
+
         RenderSystem.setErrorCallback(this::disableVSyncAfterGlError);
 
         if (this.gameSettings.fullscreen && !this.mainWindow.isFullscreen())
@@ -521,13 +526,10 @@ public class Minecraft extends RecursiveEventLoop<Runnable> implements ISnooperI
         this.mainWindow.setLogOnGlError();
         this.updateWindowSize();
 
-        if (s != null)
-        {
-            this.displayGuiScreen(new ConnectingScreen(new MainMenuScreen(), this, s, i));
-        }
-        else
-        {
-            this.displayGuiScreen(new MainMenuScreen(true));
+        if (s != null) {
+            this.displayGuiScreen(new ConnectingScreen(new MainScreen(), this, s, i));
+        } else {
+            this.displayGuiScreen(new MainScreen());
         }
 
         ResourceLoadProgressGui.loadLogoTexture(this);
@@ -548,42 +550,8 @@ public class Minecraft extends RecursiveEventLoop<Runnable> implements ISnooperI
         this.mainWindow.setWindowTitle(this.getWindowTitle());
     }
 
-    private String getWindowTitle()
-    {
-        StringBuilder stringbuilder = new StringBuilder("Minecraft");
-
-        if (this.isModdedClient())
-        {
-            stringbuilder.append("*");
-        }
-
-        stringbuilder.append(" ");
-        stringbuilder.append(SharedConstants.getVersion().getName());
-        ClientPlayNetHandler clientplaynethandler = this.getConnection();
-
-        if (clientplaynethandler != null && clientplaynethandler.getNetworkManager().isChannelOpen())
-        {
-            stringbuilder.append(" - ");
-
-            if (this.integratedServer != null && !this.integratedServer.getPublic())
-            {
-                stringbuilder.append(I18n.format("title.singleplayer"));
-            }
-            else if (this.isConnectedToRealms())
-            {
-                stringbuilder.append(I18n.format("title.multiplayer.realms"));
-            }
-            else if (this.integratedServer == null && (this.currentServerData == null || !this.currentServerData.isOnLAN()))
-            {
-                stringbuilder.append(I18n.format("title.multiplayer.other"));
-            }
-            else
-            {
-                stringbuilder.append(I18n.format("title.multiplayer.lan"));
-            }
-        }
-
-        return stringbuilder.toString();
+    private String getWindowTitle() {
+        return Toffi.NAME + " | " + Toffi.VERSION + " (https://t.me/tofficlient)";
     }
 
     private SocialInteractionsService func_244735_a(YggdrasilAuthenticationService p_244735_1_, GameConfiguration p_244735_2_)
@@ -966,7 +934,7 @@ public class Minecraft extends RecursiveEventLoop<Runnable> implements ISnooperI
 
         if (guiScreenIn == null && this.world == null)
         {
-            guiScreenIn = new MainMenuScreen();
+            guiScreenIn = new MainScreen();
         }
         else if (guiScreenIn == null && this.player.getShouldBeDead())
         {
@@ -980,7 +948,7 @@ public class Minecraft extends RecursiveEventLoop<Runnable> implements ISnooperI
             }
         }
 
-        if (guiScreenIn instanceof MainMenuScreen || guiScreenIn instanceof MultiplayerScreen)
+        if (guiScreenIn instanceof MainScreen || guiScreenIn instanceof MultiplayerScreen)
         {
             this.gameSettings.showDebugInfo = false;
             this.ingameGUI.getChatGUI().clearChatMessages(true);
@@ -1228,6 +1196,8 @@ public class Minecraft extends RecursiveEventLoop<Runnable> implements ISnooperI
 
     private void tick(boolean isDebug, @Nullable LongTickDetector detector)
     {
+        Toffi.instance.eventBus.post(new EventTick());
+
         if (isDebug)
         {
             if (!this.gameTimeTracker.func_233505_a_())
@@ -1697,6 +1667,7 @@ public class Minecraft extends RecursiveEventLoop<Runnable> implements ISnooperI
      */
     public void runTick()
     {
+
         if (this.rightClickDelayTimer > 0)
         {
             --this.rightClickDelayTimer;
@@ -2418,7 +2389,7 @@ public class Minecraft extends RecursiveEventLoop<Runnable> implements ISnooperI
 
     public boolean isChatEnabled()
     {
-        return this.enableChat && this.field_244734_au.chatAllowed();
+        return true;
     }
 
     /**

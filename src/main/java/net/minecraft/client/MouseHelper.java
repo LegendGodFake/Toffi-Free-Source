@@ -12,6 +12,9 @@ import net.minecraft.client.util.MouseSmoother;
 import net.minecraft.client.util.NativeUtil;
 import net.minecraft.util.math.MathHelper;
 import org.lwjgl.glfw.GLFWDropCallback;
+import toffi.free.Toffi;
+import toffi.free.event.EventKey;
+import toffi.free.event.EventRotate;
 
 public class MouseHelper
 {
@@ -149,6 +152,10 @@ public class MouseHelper
                     {
                         KeyBinding.onTick(InputMappings.Type.MOUSE.getOrMakeInput(i));
                     }
+                }
+
+                if (flag) {
+                    Toffi.instance.initKey(-100 + i);
                 }
             }
         }
@@ -308,6 +315,8 @@ public class MouseHelper
         }
     }
 
+    EventRotate event = new EventRotate(0, 0);
+
     public void updatePlayerLook()
     {
         double d0 = NativeUtil.getTime();
@@ -347,13 +356,13 @@ public class MouseHelper
 
             this.minecraft.getTutorial().onMouseMove(d2, d3);
 
-            if (this.minecraft.player != null)
-            {
-                this.minecraft.player.rotateTowards(d2, d3 * (double)i);
+            if (this.minecraft.player != null) {
+                event = new EventRotate(d2, d3 * (double) i);
+                Toffi.instance.eventBus.post(event);
+                if (!event.isCancel())
+                    this.minecraft.player.rotateTowards(d2, d3 * (double) i);
             }
-        }
-        else
-        {
+        } else {
             this.xVelocity = 0.0D;
             this.yVelocity = 0.0D;
         }

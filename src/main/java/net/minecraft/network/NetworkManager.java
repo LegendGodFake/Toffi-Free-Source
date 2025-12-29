@@ -43,6 +43,8 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.apache.logging.log4j.Marker;
 import org.apache.logging.log4j.MarkerManager;
+import toffi.free.Toffi;
+import toffi.free.event.EventPacket;
 
 public class NetworkManager extends SimpleChannelInboundHandler < IPacket<? >>
 {
@@ -164,8 +166,12 @@ public class NetworkManager extends SimpleChannelInboundHandler < IPacket<? >>
 
     protected void channelRead0(ChannelHandlerContext p_channelRead0_1_, IPacket<?> p_channelRead0_2_) throws Exception
     {
-        if (this.channel.isOpen())
-        {
+        if (this.channel.isOpen()) {
+            EventPacket receive = new EventPacket(p_channelRead0_2_, EventPacket.Type.RECEIVE);
+            Toffi.instance.eventBus.post(receive);
+
+            if (receive.isCancel()) return;
+
             try
             {
                 processPacket(p_channelRead0_2_, this.packetListener);
@@ -200,6 +206,11 @@ public class NetworkManager extends SimpleChannelInboundHandler < IPacket<? >>
 
     public void sendPacket(IPacket<?> packetIn, @Nullable GenericFutureListener <? extends Future <? super Void >> p_201058_2_)
     {
+        EventPacket send = new EventPacket(packetIn, EventPacket.Type.SEND);
+        Toffi.instance.eventBus.post(send);
+
+        if (send.isCancel()) return;
+
         if (this.isChannelOpen())
         {
             this.flushOutboundQueue();

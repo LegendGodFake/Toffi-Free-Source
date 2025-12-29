@@ -25,6 +25,7 @@ import net.optifine.render.VertexPosition;
 import net.optifine.shaders.Shaders;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
+import toffi.free.util.color.ColorUtil;
 
 public interface IVertexBuilder extends IForgeVertexBuilder
 {
@@ -70,6 +71,14 @@ default void addVertex(float x, float y, float z, float red, float green, float 
 default IVertexBuilder color(float red, float green, float blue, float alpha)
     {
         return this.color((int)(red * 255.0F), (int)(green * 255.0F), (int)(blue * 255.0F), (int)(alpha * 255.0F));
+    }
+
+    default IVertexBuilder color(int color)
+    {
+
+        float[] colors = ColorUtil.rgba(color);
+
+        return this.color((int)(colors[0] * 255.0F), (int)(colors[1] * 255.0F), (int)(colors[2] * 255.0F), (int)(colors[3] * 255.0F));
     }
 
 default IVertexBuilder lightmap(int lightmapUV)

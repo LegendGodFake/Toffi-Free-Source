@@ -1,0 +1,9 @@
+{
+  "minecraft:adventure/adventuring_time": {
+    "criteria": {
+      "minecraft:snowy_taiga": "2025-10-24 13:23:52 +0700"
+    },
+    "done": false
+  },
+  "DataVersion": 2586
+}

@@ -1,6 +1,8 @@
 package net.minecraft.util;
 
 import net.minecraft.client.GameSettings;
+import toffi.free.Toffi;
+import toffi.free.event.EventInput;
 
 public class MovementInputFromOptions extends MovementInput
 {
@@ -22,10 +24,24 @@ public class MovementInputFromOptions extends MovementInput
         this.jump = this.gameSettings.keyBindJump.isKeyDown();
         this.sneaking = this.gameSettings.keyBindSneak.isKeyDown();
 
-        if (p_225607_1_)
-        {
-            this.moveStrafe = (float)((double)this.moveStrafe * 0.3D);
-            this.moveForward = (float)((double)this.moveForward * 0.3D);
+        EventInput event = new EventInput();
+
+        event.forward = (moveForward);
+        event.strafe = (moveStrafe);
+        event.jump = (jump);
+        event.sneak = (sneaking);
+
+        Toffi.instance.eventBus.post(event);
+
+        final double sneakMultiplier = 0.3;
+        this.moveForward = event.forward;
+        this.moveStrafe = event.strafe;
+        this.jump = event.jump;
+        this.sneaking = event.sneak;
+
+        if (p_225607_1_) {
+            this.moveStrafe = (float) (this.moveStrafe * sneakMultiplier);
+            this.moveForward = (float) (this.moveForward * sneakMultiplier);
         }
     }
 }

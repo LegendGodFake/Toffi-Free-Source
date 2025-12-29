@@ -462,7 +462,7 @@ public class TextureUtils
         return bufferedimage;
     }
 
-    private static NativeImage toNativeImage(BufferedImage bi)
+    public static NativeImage toNativeImage(BufferedImage bi)
     {
         int i = bi.getWidth();
         int j = bi.getHeight();

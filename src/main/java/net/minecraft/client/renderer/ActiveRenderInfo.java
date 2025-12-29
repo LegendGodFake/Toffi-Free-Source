@@ -16,6 +16,8 @@ import net.minecraft.util.math.vector.Vector3d;
 import net.minecraft.util.math.vector.Vector3f;
 import net.minecraft.world.IBlockReader;
 import net.optifine.reflect.Reflector;
+import toffi.free.Toffi;
+import toffi.free.event.EventRotation;
 
 public class ActiveRenderInfo
 {
@@ -31,9 +33,11 @@ public class ActiveRenderInfo
     private float yaw;
     private final Quaternion rotation = new Quaternion(0.0F, 0.0F, 0.0F, 1.0F);
     private boolean thirdPerson;
-    private boolean thirdPersonReverse;
+    public boolean thirdPersonReverse;
     private float height;
     private float previousHeight;
+
+    private final EventRotation rotationEvent = new EventRotation();
 
     public void update(IBlockReader worldIn, Entity renderViewEntity, boolean thirdPersonIn, boolean thirdPersonReverseIn, float partialTicks)
     {
@@ -42,7 +46,15 @@ public class ActiveRenderInfo
         this.renderViewEntity = renderViewEntity;
         this.thirdPerson = thirdPersonIn;
         this.thirdPersonReverse = thirdPersonReverseIn;
-        this.setDirection(renderViewEntity.getYaw(partialTicks), renderViewEntity.getPitch(partialTicks));
+
+        rotationEvent.partialTicks = partialTicks;
+        rotationEvent.yaw = renderViewEntity.getYaw(partialTicks);
+        rotationEvent.pitch = renderViewEntity.getPitch(partialTicks);
+
+        Toffi.instance.eventBus.post(rotationEvent);
+
+        setDirection(rotationEvent.yaw, rotationEvent.pitch);
+
         this.setPosition(MathHelper.lerp((double)partialTicks, renderViewEntity.prevPosX, renderViewEntity.getPosX()), MathHelper.lerp((double)partialTicks, renderViewEntity.prevPosY, renderViewEntity.getPosY()) + (double)MathHelper.lerp(partialTicks, this.previousHeight, this.height), MathHelper.lerp((double)partialTicks, renderViewEntity.prevPosZ, renderViewEntity.getPosZ()));
 
         if (thirdPersonIn)

@@ -10,6 +10,8 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.text.IFormattableTextComponent;
 import net.minecraft.util.text.Style;
 import net.minecraft.util.text.TranslationTextComponent;
+import toffi.free.drag.DragManager;
+import toffi.free.drag.Dragging;
 
 public class ChatScreen extends Screen
 {
@@ -192,8 +194,28 @@ public class ChatScreen extends Screen
                 }
             }
 
+            for (Dragging dragging : DragManager.draggables.values()) {
+                if (dragging.getModule().enable) {
+                    if (dragging.onClick(mouseX, mouseY, button)) {
+                        DragManager.save();
+                        break;
+                    }
+                }
+            }
+
             return this.inputField.mouseClicked(mouseX, mouseY, button) ? true : super.mouseClicked(mouseX, mouseY, button);
         }
+    }
+
+    @Override
+    public boolean mouseReleased(double mouseX, double mouseY, int button) {
+        for (Dragging dragging : DragManager.draggables.values()) {
+            if (dragging.getModule().enable) {
+                dragging.onRelease(button);
+                DragManager.save();
+            }
+        }
+        return super.mouseReleased(mouseX, mouseY, button);
     }
 
     protected void insertText(String text, boolean overwrite)
@@ -252,6 +274,12 @@ public class ChatScreen extends Screen
         {
             this.renderComponentHoverEffect(matrixStack, style, mouseX, mouseY);
         }
+
+        DragManager.draggables.values().forEach(dragging -> {
+            if (dragging.getModule().enable) {
+                dragging.draw(mouseX, mouseY);
+            }
+        });
 
         super.render(matrixStack, mouseX, mouseY, partialTicks);
     }

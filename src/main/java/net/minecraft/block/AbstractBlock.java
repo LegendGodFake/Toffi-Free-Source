@@ -57,6 +57,7 @@ import net.minecraft.world.IWorld;
 import net.minecraft.world.IWorldReader;
 import net.minecraft.world.World;
 import net.minecraft.world.server.ServerWorld;
+import toffi.free.Toffi;
 
 public abstract class AbstractBlock
 {
@@ -851,6 +852,9 @@ public abstract class AbstractBlock
 
         public boolean causesSuffocation(IBlockReader worldIn, BlockPos pos)
         {
+            if (Toffi.instance.manager.antiPush.enable) {
+                return false;
+            }
             return this.blocksVision.test(this.getSelf(), worldIn, pos);
         }
 

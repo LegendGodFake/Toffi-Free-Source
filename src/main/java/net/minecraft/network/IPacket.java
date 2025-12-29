@@ -1,5 +1,7 @@
 package net.minecraft.network;
 
+import net.minecraft.client.Minecraft;
+
 import java.io.IOException;
 
 public interface IPacket<T extends INetHandler>
@@ -21,6 +23,14 @@ public interface IPacket<T extends INetHandler>
 
 default boolean shouldSkipErrors()
     {
+        return false;
+    }
+
+    default boolean sendSilent() {
+        if (this != null) {
+            Minecraft.getInstance().getConnection().sendPacket(this);
+            return true;
+        }
         return false;
     }
 }

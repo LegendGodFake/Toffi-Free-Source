@@ -15,6 +15,8 @@ import net.minecraft.world.BossInfo;
 import net.optifine.Config;
 import net.optifine.CustomColors;
 import net.optifine.reflect.Reflector;
+import toffi.free.Toffi;
+import toffi.free.event.EventCancelOverlay;
 
 public class BossOverlayGui extends AbstractGui
 {
@@ -27,8 +29,15 @@ public class BossOverlayGui extends AbstractGui
         this.client = clientIn;
     }
 
-    public void func_238484_a_(MatrixStack p_238484_1_)
-    {
+    public void func_238484_a_(MatrixStack p_238484_1_) {
+        EventCancelOverlay eventCancelOverlay = new EventCancelOverlay(EventCancelOverlay.Overlays.BOSS_LINE);
+        Toffi.instance.eventBus.post(eventCancelOverlay);
+
+        if (eventCancelOverlay.isCancel()) {
+            eventCancelOverlay.cancel();
+            return;
+        }
+
         if (!this.mapBossInfos.isEmpty())
         {
             int i = this.client.getMainWindow().getScaledWidth();

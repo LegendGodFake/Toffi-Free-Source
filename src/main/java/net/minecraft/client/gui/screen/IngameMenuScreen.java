@@ -7,6 +7,7 @@ import net.minecraft.realms.RealmsBridgeScreen;
 import net.minecraft.util.SharedConstants;
 import net.minecraft.util.Util;
 import net.minecraft.util.text.TranslationTextComponent;
+import toffi.free.ui.mainMenu.MainScreen;
 
 public class IngameMenuScreen extends Screen
 {
@@ -92,15 +93,15 @@ public class IngameMenuScreen extends Screen
 
             if (flag)
             {
-                this.minecraft.displayGuiScreen(new MainMenuScreen());
+                this.minecraft.displayGuiScreen(new MainScreen());
             }
             else if (flag1)
             {
                 RealmsBridgeScreen realmsbridgescreen = new RealmsBridgeScreen();
-                realmsbridgescreen.func_231394_a_(new MainMenuScreen());
+                realmsbridgescreen.func_231394_a_(new MainScreen());
             }
             else {
-                this.minecraft.displayGuiScreen(new MultiplayerScreen(new MainMenuScreen()));
+                this.minecraft.displayGuiScreen(new MultiplayerScreen(new MainScreen()));
             }
         }));
 

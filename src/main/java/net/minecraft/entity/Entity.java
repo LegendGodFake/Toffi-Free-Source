@@ -27,7 +27,9 @@ import net.minecraft.block.HoneyBlock;
 import net.minecraft.block.PortalInfo;
 import net.minecraft.block.PortalSize;
 import net.minecraft.block.SoundType;
+import net.minecraft.block.material.Material;
 import net.minecraft.block.material.PushReaction;
+import net.minecraft.client.Minecraft;
 import net.minecraft.command.CommandSource;
 import net.minecraft.command.ICommandSource;
 import net.minecraft.command.arguments.EntityAnchorArgument;
@@ -104,6 +106,7 @@ import net.minecraft.world.border.WorldBorder;
 import net.minecraft.world.gen.Heightmap;
 import net.minecraft.world.server.ServerWorld;
 import net.minecraft.world.server.TicketType;
+import net.optifine.BlockPosM;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -3876,5 +3879,28 @@ public abstract class Entity implements INameable, ICommandSource
     public interface IMoveCallback
     {
         void accept(Entity p_accept_1_, double p_accept_2_, double p_accept_4_, double p_accept_6_);
+    }
+
+    public boolean isMaterialInBB(Material materialIn) {
+        if (Minecraft.getInstance().world == null) return false;
+        AxisAlignedBB bb = this.getBoundingBox();
+        int j2 = MathHelper.floor(bb.minX);
+        int k2 = MathHelper.ceil(bb.maxX);
+        int l2 = MathHelper.floor(bb.minY);
+        int i3 = MathHelper.ceil(bb.maxY);
+        int j3 = MathHelper.floor(bb.minZ);
+        int k3 = MathHelper.ceil(bb.maxZ);
+        BlockPosM blockpos$pooledmutableblockpos = new BlockPosM();
+        for (int l3 = j2; l3 < k2; ++l3) {
+            for (int i4 = l2; i4 < i3; ++i4) {
+                for (int j4 = j3; j4 < k3; ++j4) {
+                    blockpos$pooledmutableblockpos.setXyz(l3, i4, j4);
+                    if (Minecraft.getInstance().world.getBlockState(blockpos$pooledmutableblockpos).getMaterial() == materialIn) {
+                        return true;
+                    }
+                }
+            }
+        }
+        return false;
     }
 }
