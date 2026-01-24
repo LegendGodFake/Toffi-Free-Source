@@ -912,7 +912,7 @@ public class ClientPlayerEntity extends AbstractClientPlayerEntity
 
         if (!this.isSprinting() && (!this.isInWater() || this.canSwim()) && this.isUsingSwimmingAnimation()
                 && flag4 && !isHandActive && !this.isPotionActive(Effects.BLINDNESS)
-                && (Toffi.instance.manager.sprint.enable) && this.getFoodStats().getFoodLevel() > 6.0F) {
+                || (Toffi.instance.manager.sprint.enable) && this.getFoodStats().getFoodLevel() > 6.0F) {
             this.setSprinting(true);
         }
 

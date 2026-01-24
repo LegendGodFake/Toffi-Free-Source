@@ -69,25 +69,31 @@ public class MainMenuScreen extends Screen implements IMinecraft {
 
     private void drawButtonMenu(MatrixStack matrixStack, int mouseX, int mouseY) {
 
-        int yy = 0;
+        int yy = 0, xx = 0;
 
-        float w = 100;
         float h = 20;
-        float x = sr.getScaledWidth() / 2f - w / 2f;
+        float x = sr.getScaledWidth() / 2f - 100 / 2f;
         float y = sr.getScaledHeight() / 2f - (Button.values().length * 20) / 2f;
 
+        int i = 0;
         for (Button f : Button.values()) {
 
-            boolean hoverButton = MathUtil.isHover(mouseX, mouseY, x, y + yy, w, h);
+            boolean hoverButton = MathUtil.isHover(mouseX, mouseY, x, y + yy, f.width, h);
             int colorHover = hoverButton ? ColorUtil.rgba(66, 66, 66, 255) : ColorUtil.rgba(36, 36, 36, 255);
             int colorHoverText = hoverButton ? ColorUtil.rgba(255, 255, 255, 255) : ColorUtil.rgba(144, 144, 144, 255);
 
-            RenderUtil2D.drawRoundRect(x - 0.5f, y + yy - 0.5f, w + 1, h + 1, 4, colorHover);
-            RenderUtil2D.drawRoundRect(x, y + yy, w, h, 4, ColorUtil.rgba(24, 24, 24, 255));
+            RenderUtil2D.drawRoundRect(x - 0.5f, y + yy - 0.5f, f.width + 1, h + 1, 4, colorHover);
+            RenderUtil2D.drawRoundRect(x, y + yy, f.width, h, 4, ColorUtil.rgba(24, 24, 24, 255));
 
-            Fonts.mstr.get(16).drawCenterXY(f.name, x + w / 2, y + h / 2 + yy, colorHoverText);
+            Fonts.mstr.get(16).drawCenterXY(f.name, x + f.width / 2, y + h / 2 + yy, colorHoverText);
 
             yy += 20 + 3;
+            i++;
+
+            if (i > 1) {
+                yy = 0;
+                xx += (i > 2 ? 22 : 0);
+            }
         }
     }
 
@@ -136,17 +142,29 @@ public class MainMenuScreen extends Screen implements IMinecraft {
 
     private enum Button {
 
-        SINGLEPLAYER("Одиночная игра", new WorldSelectionScreen(new MainScreen())),
-        MULTIPLAYER("Сетевая игра", new MultiplayerScreen(new MainScreen())),
-        ALTMANAGER("Учетная запись", Toffi.instance.altManagerScreen),
-        SETTINGS("Настройки", new OptionsScreen(new MainScreen(), mc.gameSettings));
+        SINGLEPLAYER("Одиночная игра", new WorldSelectionScreen(new MainScreen()), 100),
+        MULTIPLAYER("Сетевая игра", new MultiplayerScreen(new MainScreen()), 100),
+        ALTMANAGER("Учетная запись", Toffi.instance.altManagerScreen, 56),
+        SETTINGS("Настройки", new OptionsScreen(new MainScreen(), mc.gameSettings), 20),
+        EXIT("Выход", () -> System.exit(-1), 20);
 
         public final String name;
         public final Screen screen;
+        public final Runnable runnable;
+        public final float width;
 
-        Button(String name, Screen screen) {
+        Button(String name, Screen screen, float width) {
             this.name = name;
             this.screen = screen;
+            this.width = width;
+            this.runnable = null;
+        }
+
+        Button(String name, Runnable runnable, float width) {
+            this.name = name;
+            this.runnable = runnable;
+            this.width = width;
+            this.screen = null;
         }
     }
 

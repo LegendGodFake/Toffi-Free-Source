@@ -48,6 +48,9 @@ public class PotionsRender implements IRenderHud {
 
         float yy = 0, maxWidth = 60, h = 16;
 
+        SmartScissor.push();
+        SmartScissor.set(x, y, widthOut, heightOut);
+
         for (EffectInstance f : mc.player.getActivePotionEffects()) {
 
             String namePotion = I18n.format(f.getEffectName());
@@ -72,6 +75,9 @@ public class PotionsRender implements IRenderHud {
             h += 14;
             yy += 14;
         }
+
+        SmartScissor.unSet();
+        SmartScissor.pop();
 
         this.width = maxWidth;
         this.height = h;

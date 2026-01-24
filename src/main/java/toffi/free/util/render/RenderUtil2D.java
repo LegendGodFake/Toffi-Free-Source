@@ -204,6 +204,35 @@ public class RenderUtil2D implements IMinecraft {
         GlStateManager.popMatrix();
     }
 
+    public static void drawRoundedRect(float x,
+                                       float y,
+                                       float width,
+                                       float height,
+                                       Vector4f vector4f,
+                                       int color) {
+        GlStateManager.pushMatrix();
+        GlStateManager.enableBlend();
+        ShaderUtil.rounded.attach();
+
+        ShaderUtil.rounded.setUniform("size", width * 2, height * 2);
+        ShaderUtil.rounded.setUniform("round", vector4f.x * 2, vector4f.y * 2, vector4f.z * 2, vector4f.w * 2);
+
+        ShaderUtil.rounded.setUniform("smoothness", 0.f, 1.5f);
+        ShaderUtil.rounded.setUniform("color1",
+                ColorUtil.rgba(color));
+        ShaderUtil.rounded.setUniform("color2",
+                ColorUtil.rgba(color));
+        ShaderUtil.rounded.setUniform("color3",
+                ColorUtil.rgba(color));
+        ShaderUtil.rounded.setUniform("color4",
+                ColorUtil.rgba(color));
+        drawQuads(x, y, width, height, 7);
+
+        ShaderUtil.rounded.detach();
+        GlStateManager.disableBlend();
+        GlStateManager.popMatrix();
+    }
+
     public static void drawRoundedHead(ResourceLocation skin, float x, float y, float w, float h, float radius, float alpha, float hurt) {
         ShaderUtil shaderUtil = ShaderUtil.roundedHead;
 

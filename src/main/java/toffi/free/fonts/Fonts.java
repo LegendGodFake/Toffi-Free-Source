@@ -17,6 +17,7 @@ public enum Fonts {
     toffiIcon("toffiIcon.ttf"),
     mainButtonIcon("mainButtonIcon.ttf"),
     categoryIcon("categoryIcon.ttf"),
+    waterIcon("waterIcon.ttf"),
     mainIcon("mainIcon.ttf");
 
     public final String file;
